@@ -11,11 +11,13 @@ on:
       - 'debian/**'
       - Justfile
       - bcvk.just
+      - 'shared/**'
   pull_request:
     paths:
       - 'debian/**'
       - Justfile
       - bcvk.just
+      - 'shared/**'
     branches:
       - main
   schedule:

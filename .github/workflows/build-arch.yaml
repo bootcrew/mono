@@ -11,11 +11,13 @@ on:
       - 'arch/**'
       - Justfile
       - bcvk.just
+      - 'shared/**'
   pull_request:
     paths:
       - 'arch/**'
       - Justfile
       - bcvk.just
+      - 'shared/**'
     branches:
       - main
   schedule:
