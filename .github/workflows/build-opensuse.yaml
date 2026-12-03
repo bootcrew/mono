@@ -7,21 +7,20 @@ permissions:
 
 on:
   push:
-    paths:
-      - 'opensuse/**'
-      - Justfile
-      - bcvk.just
   pull_request:
-    paths:
-      - 'opensuse/**'
-      - Justfile
-      - bcvk.just
-    branches:
-      - main
-  schedule:
-    - cron: "0 1 * * *"
   merge_group:
   workflow_dispatch:
+    branches:
+      - main
+    paths:
+      - 'opensuse/**'
+      - Justfile
+      - bcvk.just
+      - 'shared/**'
+    paths-ignore:
+      - "**.md"
+  schedule:
+    - cron: "0 1 * * *"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
