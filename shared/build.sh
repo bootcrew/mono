@@ -7,5 +7,5 @@ BOOTC_VERSION="v1.17.5"
 
 git clone --depth 1 --branch ${BOOTC_VERSION} "https://github.com/bootc-dev/bootc.git" .
  
-make bin install-all DESTDIR=/output
+make bin install-all DESTDIR=/output DISABLE_DOCS=1
 
