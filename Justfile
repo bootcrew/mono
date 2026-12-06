@@ -15,7 +15,19 @@ test IMAGE=image_name:
     just bcvk build-and-test {{IMAGE}}
 
 build $image_name=image_name:
-    {{sudo_prefix}}{{container_runtime}} build -f {{image_name}}/Containerfile -t "${image_name}-bootc:latest" .
+    #!/usr/bin/env bash
+    set -euox pipefail
+
+    BUILDS_ARGS=()
+
+    # arch has no libselinux
+    if [[ {{image_name}} == arch ]]; then
+      BUILD_ARGS+=("--build-arg" "BOOTC_BUILD_SELINUX=false")
+    else
+      BUILD_ARGS+=("--build-arg" "BOOTC_BUILD_SELINUX=true")
+    fi
+
+    {{sudo_prefix}}{{container_runtime}} build "${BUILD_ARGS[@]}" -f {{image_name}}/Containerfile -t "${image_name}-bootc:latest" .
 
 bootc $image_name=image_name $image_tag=image_tag *ARGS:
     sudo {{container_runtime}} run \

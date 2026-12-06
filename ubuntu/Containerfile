@@ -5,6 +5,7 @@ COPY ../shared/ /shared
 FROM  docker.io/library/ubuntu:resolute AS base
 
 FROM base AS builder
+ARG BOOTC_BUILD_SELINUX
 
 RUN --mount=type=tmpfs,dst=/tmp --mount=type=tmpfs,dst=/root --mount=type=tmpfs,dst=/boot \
     apt update -y && \
