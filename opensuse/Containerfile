@@ -5,6 +5,7 @@ COPY ../shared/ /shared
 FROM registry.opensuse.org/opensuse/tumbleweed:latest AS base
 
 FROM base AS builder
+ARG BOOTC_BUILD_SELINUX
 
 RUN zypper install -y binutils cargo git go-md2man libostree-devel make rust
 
