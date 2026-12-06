@@ -191,7 +191,8 @@ jobs:
       id-token: write
     steps:
       - name: Install dependencies
-        run: apk add bash coreutils curl docker findutils fuse-overlayfs git grep jq podman sed
+        # https://github.com/sigstore/cosign-installer/issues/190
+        run: apk add bash coreutils curl docker findutils fuse-overlayfs git grep jq podman sed envsubst
 
       - name: Exit on failure
         shell: bash
