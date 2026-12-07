@@ -17,7 +17,7 @@ FROM base AS system
 
 COPY --from=builder /output /
 
-RUN zypper install -y btrfs-progs bubblewrap cpio dosfstools dracut dracut e2fsprogs glib2 kernel-default kernel-firmware-all openssh ostree skopeo systemd systemd-networkd systemd-resolved systemd-boot udev xfsprogs zstd libcrypto57 chrony
+RUN zypper install -y btrfs-progs bubblewrap cpio dosfstools dracut dracut e2fsprogs glib2 kernel-default kernel-firmware-all openssh ostree skopeo podman systemd systemd-networkd systemd-resolved systemd-boot udev xfsprogs zstd libcrypto57 chrony
 
 RUN systemctl enable systemd-networkd systemd-resolved chronyd sshd && \
     systemctl mask systemd-firstboot.service
