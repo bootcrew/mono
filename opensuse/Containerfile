@@ -72,4 +72,4 @@ RUN printf 'd /var/lib/chrony 0750 chrony chrony\n' \
 
 LABEL containers.bootc 1
 
-RUN bootc container lint
+RUN bootc container lint --no-truncate
