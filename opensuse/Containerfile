@@ -41,11 +41,6 @@ RUN mkdir -p /usr/lib/systemd/system/sshd.service.d && \
 RUN printf '[Match]\nType=ether\n\n[Network]\nDHCP=yes\n' \
     > /usr/lib/systemd/network/20-wired.network
 
-# Point resolv.conf at systemd-resolved's stub at first boot.
-RUN printf 'L! /etc/resolv.conf - - - - /run/systemd/resolve/stub-resolv.conf\n' \
-    > /usr/lib/tmpfiles.d/resolv-conf.conf
-
-
 RUN --mount=type=tmpfs,dst=/tmp --mount=type=tmpfs,dst=/root \
     --mount=type=bind,from=ctx,source=/,target=/ctx \
     /ctx/shared/initramfs.sh
