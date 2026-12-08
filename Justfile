@@ -12,7 +12,7 @@ sudo_prefix := if env("NOSUDO", "") == "" { "sudo " } else { "" }
 
 # Build image and run an ephemeral VM for boot testing
 test IMAGE=image_name:
-    just bcvk build-and-test {{IMAGE}}
+    just bcvk build-and-test {{ IMAGE }}
 
 build $image_name=image_name:
     #!/usr/bin/env bash
@@ -21,23 +21,23 @@ build $image_name=image_name:
     BUILDS_ARGS=()
 
     # arch has no libselinux
-    if [[ {{image_name}} == arch ]]; then
+    if [[ {{ image_name }} == arch ]]; then
       BUILD_ARGS+=("--build-arg" "BOOTC_BUILD_SELINUX=false")
     else
       BUILD_ARGS+=("--build-arg" "BOOTC_BUILD_SELINUX=true")
     fi
 
-    {{sudo_prefix}}{{container_runtime}} build "${BUILD_ARGS[@]}" -f {{image_name}}/Containerfile -t "${image_name}-bootc:latest" .
+    {{ sudo_prefix }}{{ container_runtime }} build "${BUILD_ARGS[@]}" -f {{ image_name }}/Containerfile -t "${image_name}-bootc:latest" .
 
 bootc $image_name=image_name $image_tag=image_tag *ARGS:
-    sudo {{container_runtime}} run \
+    sudo {{ container_runtime }} run \
         --rm --privileged --pid=host \
         -it \
-        {{options}} \
+        {{ options }} \
         -v /dev:/dev \
         -e RUST_LOG=debug \
-        -v "{{base_dir}}:/data" \
-        "${image_name}-bootc:${image_tag}" bootc {{ARGS}}
+        -v "{{ base_dir }}:/data" \
+        "${image_name}-bootc:${image_tag}" bootc {{ ARGS }}
 
 disk-image $image_name=image_name $image_tag=image_tag $base_dir=base_dir $filesystem=filesystem:
     #!/usr/bin/env bash
