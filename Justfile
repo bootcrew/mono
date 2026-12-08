@@ -48,11 +48,24 @@ disk-image $image_name=image_name $image_tag=image_tag $base_dir=base_dir $files
 
 rechunk $image_name=image_name:
     #!/usr/bin/env bash
-    export CHUNKAH_CONFIG_STR="$(podman inspect "${image_name}-bootc")"
-    podman run --rm "--mount=type=image,src=${image_name}-bootc,target=/chunkah" -e CHUNKAH_CONFIG_STR quay.io/coreos/chunkah build --label ostree.bootable=1 --label containers.bootc=1 --compressed --max-layers 128 | \
-        podman load | \
-        sort -n | \
-        head -n1 | \
-        cut -d, -f2 | \
-        cut -d: -f3 | \
-        xargs -I{} podman tag {} "${image_name}-bootc"
+    set -euox pipefail
+
+    CHUNKAH_OUTPUT_DIR="$(mktemp -d)"
+    CHUNKAH_CONFIG_FILE="$(mktemp)"
+
+    trap 'rm -f "${CHUNKAH_CONFIG_FILE}"; rm -rf "${CHUNKAH_OUTPUT_DIR}"' EXIT
+    podman inspect "${image_name}-bootc" > "${CHUNKAH_CONFIG_FILE}"
+
+    podman run --rm "--mount=type=image,src=${image_name}-bootc,target=/chunkah" \
+    -v "${CHUNKAH_CONFIG_FILE}:/chunkah-config.json:ro,Z" \
+    -v "${CHUNKAH_OUTPUT_DIR}:/run/out:Z" \
+    quay.io/coreos/chunkah:latest \
+    build \
+    --label ostree.bootable=1 --label containers.bootc=1 \
+    --verbose \
+    --compressed \
+    --max-layers 128 \
+    --output oci:/run/out/chunked
+
+    CHUNKED_IMAGE="$(podman pull "oci:${CHUNKAH_OUTPUT_DIR}/chunked")"
+    podman tag "${CHUNKED_IMAGE}" "${image_name}-bootc"
