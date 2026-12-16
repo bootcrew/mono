@@ -14,3 +14,16 @@ printf "d /var/roothome 0700 root root -\nd /run/media 0755 root root -" | tee -
 
 printf '[composefs]\nenabled = yes\n[sysroot]\nreadonly = true\n' | tee "/usr/lib/ostree/prepare-root.conf"
 
+# /run and /tmp are tmpfs at runtime, so anything packages left there is dead
+# weight. Skip whatever the container runtime mounted for this build step.
+# mountpoint follows symlinks, so don't ask it about them (/run/shm -> /dev/shm).
+find /run /tmp -mindepth 1 \( ! -type l -exec mountpoint -q {} \; \) -prune -o -print0 |
+  sort -rz |
+  while IFS= read -r -d '' path; do
+    if [[ -d ${path} && ! -L ${path} ]]; then
+      # Fails only for a directory that still holds a pruned mount point
+      rmdir "${path}" 2>/dev/null || true
+    else
+      rm -f "${path}"
+    fi
+  done
