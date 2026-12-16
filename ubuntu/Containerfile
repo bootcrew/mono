@@ -21,8 +21,14 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 FROM base AS system
 COPY --from=builder /output /
 
-RUN --mount=type=tmpfs,dst=/tmp --mount=type=tmpfs,dst=/root --mount=type=tmpfs,dst=/boot apt update -y && \
-  apt install -y btrfs-progs bubblewrap dosfstools e2fsprogs fdisk linux-firmware linux-image-generic netplan.io openssh-server systemd-resolved chrony skopeo podman systemd systemd-boot* xfsprogs ostree dracut && \
+# ssh-agent is setgid _ssh. Create the group with a fixed GID before openssh-client
+# installs, and declare it to systemd-sysusers, so machines whose /etc no longer
+# matches the image keep the GID that ssh-agent is installed with.
+RUN --mount=type=tmpfs,dst=/tmp --mount=type=tmpfs,dst=/root --mount=type=tmpfs,dst=/boot \
+  groupadd --system --gid 101 _ssh && \
+  mkdir -p /usr/lib/sysusers.d && printf 'g _ssh 101\n' > /usr/lib/sysusers.d/ubuntu-bootc.conf && \
+  apt update -y && \
+  apt install -y btrfs-progs bubblewrap dosfstools e2fsprogs fdisk linux-firmware linux-image-generic netplan.io openssh-server systemd-resolved chrony skopeo podman systemd systemd-boot* xfsprogs ostree dracut usbmuxd- && \
   cp /boot/vmlinuz-* "$(find /usr/lib/modules -maxdepth 1 -type d | tail -n 1)/vmlinuz" && \
   apt clean -y
 
@@ -36,6 +42,7 @@ RUN --mount=type=tmpfs,dst=/tmp --mount=type=tmpfs,dst=/root \
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     echo "HOME=/var/home" | tee -a "/etc/default/useradd" && \
+    userdel ubuntu && \
     /ctx/shared/bootc-rootfs.sh
 
 LABEL containers.bootc 1
